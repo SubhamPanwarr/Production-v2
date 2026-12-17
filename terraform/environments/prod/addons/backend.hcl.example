@@ -1,5 +1,5 @@
 bucket       = "<unique-state-bucket-name>"
-key          = "production-v2/addons/terraform.tfstate"
-region       = "us-east-1"
+key          = "production-v2-india/addons/terraform.tfstate"
+region       = "ap-south-1"
 encrypt      = true
 use_lockfile = true

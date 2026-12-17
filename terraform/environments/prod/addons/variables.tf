@@ -1,6 +1,6 @@
 variable "aws_region" {
   type    = string
-  default = "us-east-1"
+  default = "ap-south-1"
 }
 
 variable "environment" {
@@ -16,7 +16,7 @@ variable "state_bucket" {
 variable "infra_state_key" {
   description = "Key for the infrastructure Terraform state"
   type        = string
-  default     = "production-v2/infra/terraform.tfstate"
+  default     = "production-v2-india/infra/terraform.tfstate"
 }
 
 variable "app_namespace" {

@@ -1,13 +1,13 @@
 variable "aws_region" {
   description = "Primary AWS Region"
   type        = string
-  default     = "us-east-1"
+  default     = "ap-south-1"
 }
 
 variable "dr_region" {
   description = "Disaster recovery AWS Region"
   type        = string
-  default     = "us-west-2"
+  default     = "ap-south-2"
 }
 
 variable "environment" {
@@ -17,12 +17,12 @@ variable "environment" {
 
 variable "availability_zone" {
   type    = string
-  default = "us-east-1a"
+  default = "ap-south-1a"
 }
 
 variable "availability_zone_2" {
   type    = string
-  default = "us-east-1b"
+  default = "ap-south-1b"
 }
 
 variable "key_name" {

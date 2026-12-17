@@ -1,4 +1,5 @@
-bucket       = "REPLACE_WITH_EXISTING_STATE_BUCKET"
-key          = "production-v2/workloads/terraform.tfstate"
-region       = "us-east-1"
+bucket       = "<unique-state-bucket-name>"
+key          = "production-v2-india/workloads/terraform.tfstate"
+region       = "ap-south-1"
+encrypt      = true
 use_lockfile = true

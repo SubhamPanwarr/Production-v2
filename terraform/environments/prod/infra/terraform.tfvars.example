@@ -1,7 +1,7 @@
-aws_region          = "us-east-1"
-dr_region           = "us-west-2"
-availability_zone   = "us-east-1a"
-availability_zone_2 = "us-east-1b"
+aws_region          = "ap-south-1"
+dr_region           = "ap-south-2"
+availability_zone   = "ap-south-1a"
+availability_zone_2 = "ap-south-1b"
 
 key_name   = "<existing-key-pair-name>"
 admin_cidr = "<your-public-ip>/32"
