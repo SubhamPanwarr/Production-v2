@@ -58,6 +58,11 @@ resource "aws_db_parameter_group" "this" {
   family = var.parameter_group_family
 
   parameter {
+    name  = "log_output"
+    value = "FILE"
+  }
+
+  parameter {
     name  = "slow_query_log"
     value = var.slow_query_log_enabled ? "1" : "0"
   }
@@ -80,6 +85,10 @@ resource "aws_db_parameter_group" "this" {
 # =======================================================
 
 resource "aws_db_instance" "this" {
+  depends_on = [aws_cloudwatch_log_group.rds]
+
+  enabled_cloudwatch_logs_exports = var.enabled_cloudwatch_logs_exports
+
   identifier = var.identifier
 
   engine         = "mysql"

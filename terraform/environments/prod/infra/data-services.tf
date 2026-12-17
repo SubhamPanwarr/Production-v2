@@ -55,7 +55,10 @@ module "rds" {
   create_parameter_group = true
   parameter_group_family = "mysql8.0"
   slow_query_log_enabled = true
-  long_query_time        = 2
+
+  enabled_cloudwatch_logs_exports = ["error", "slowquery"]
+  cloudwatch_log_retention_days   = 7
+  long_query_time                 = 2
 
   performance_insights_enabled          = var.enable_performance_insights
   performance_insights_retention_period = 7

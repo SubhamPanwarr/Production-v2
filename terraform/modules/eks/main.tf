@@ -54,7 +54,8 @@ resource "aws_eks_cluster" "this" {
   ]
 
   depends_on = [
-    aws_iam_role_policy_attachment.eks_cluster_policy
+    aws_iam_role_policy_attachment.eks_cluster_policy,
+    aws_cloudwatch_log_group.eks_control_plane
   ]
 
   tags = var.tags

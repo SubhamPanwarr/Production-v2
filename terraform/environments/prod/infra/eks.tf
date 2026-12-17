@@ -1,7 +1,8 @@
 module "eks" {
   source = "../../../modules/eks"
 
-  cluster_name = var.eks_cluster_name
+  cluster_name                  = var.eks_cluster_name
+  cloudwatch_log_retention_days = 7
 
   private_subnet_ids = [
     module.vpc_a.private_subnet_id,

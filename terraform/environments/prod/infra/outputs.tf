@@ -98,3 +98,48 @@ output "rds_dr_backup_replication_id" {
   description = "Cross-region automated backup replication ID"
   value       = module.rds_dr.automated_backup_replication_id
 }
+
+output "cloudwatch_sns_topic_arn" {
+  description = "Primary CloudWatch SNS notification topic"
+  value       = module.cloudwatch.sns_topic_arn
+}
+
+output "cloudwatch_ec2_cpu_alarms" {
+  value = module.cloudwatch.ec2_cpu_alarm_names
+}
+
+output "cloudwatch_ec2_status_alarms" {
+  value = module.cloudwatch.ec2_status_alarm_names
+}
+
+output "cloudwatch_rds_alarms" {
+  value = module.cloudwatch.rds_alarm_names
+}
+
+output "cloudwatch_nat_alarms" {
+  value = module.cloudwatch.nat_alarm_names
+}
+
+output "eks_cloudwatch_log_group" {
+  description = "EKS control plane log group"
+  value       = module.eks.cloudwatch_log_group_name
+}
+
+output "rds_cloudwatch_log_groups" {
+  description = "RDS CloudWatch log groups"
+  value       = module.rds.cloudwatch_log_group_names
+}
+
+output "cloudwatch_dashboard_name" {
+  description = "Mumbai infrastructure monitoring dashboard"
+  value       = module.cloudwatch.dashboard_name
+}
+
+output "cloudwatch_dashboard_arn" {
+  value = module.cloudwatch.dashboard_arn
+}
+
+output "cloudwatch_ebs_alarms" {
+  description = "EBS monitoring alarm names"
+  value       = module.cloudwatch.ebs_alarm_names
+}

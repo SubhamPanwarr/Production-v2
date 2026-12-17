@@ -51,3 +51,8 @@ output "workload_node_group_name" {
     aws_eks_node_group.workload[0].node_group_name
   ) : null
 }
+
+output "cloudwatch_log_group_name" {
+  description = "EKS control plane CloudWatch log group"
+  value       = aws_cloudwatch_log_group.eks_control_plane.name
+}

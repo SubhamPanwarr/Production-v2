@@ -179,3 +179,15 @@ variable "tags" {
 }
 
 
+
+variable "enabled_cloudwatch_logs_exports" {
+  description = "RDS MySQL logs exported to CloudWatch"
+  type        = list(string)
+  default     = []
+}
+
+variable "cloudwatch_log_retention_days" {
+  description = "Retention period for RDS CloudWatch logs"
+  type        = number
+  default     = 7
+}

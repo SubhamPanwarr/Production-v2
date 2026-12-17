@@ -20,3 +20,5 @@ create_cross_region_replica   = false
 enable_cross_region_backups   = true
 create_cross_region_snapshot  = false
 enable_performance_insights   = false
+
+cloudwatch_alert_email = "your-email@example.com"

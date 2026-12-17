@@ -9,3 +9,8 @@ output "public_ip" {
 output "security_group_id" {
   value = aws_security_group.bastion.id
 }
+
+output "root_volume_id" {
+  description = "Bastion root EBS volume ID"
+  value       = aws_instance.bastion.root_block_device[0].volume_id
+}

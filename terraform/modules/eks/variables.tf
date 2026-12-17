@@ -111,3 +111,9 @@ variable "workload_taints" {
     }
   ]
 }
+
+variable "cloudwatch_log_retention_days" {
+  description = "Retention period for EKS control plane logs"
+  type        = number
+  default     = 7
+}

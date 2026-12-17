@@ -96,3 +96,9 @@ variable "enable_performance_insights" {
   type    = bool
   default = false
 }
+
+variable "cloudwatch_alert_email" {
+  description = "Email address for CloudWatch notifications"
+  type        = string
+  default     = null
+}

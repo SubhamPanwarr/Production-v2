@@ -56,3 +56,16 @@ output "master_user_secret_arn" {
   value       = aws_db_instance.this.master_user_secret[0].secret_arn
   sensitive   = true
 }
+
+output "db_instance_identifier" {
+  description = "RDS DB instance identifier for CloudWatch"
+  value       = aws_db_instance.this.identifier
+}
+
+output "cloudwatch_log_group_names" {
+  description = "RDS CloudWatch log group names"
+  value = {
+    for name, log_group in aws_cloudwatch_log_group.rds :
+    name => log_group.name
+  }
+}
