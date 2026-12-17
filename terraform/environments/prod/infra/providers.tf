@@ -15,7 +15,8 @@ terraform {
 }
 
 provider "aws" {
-  region = var.aws_region
+  region              = var.aws_region
+  allowed_account_ids = ["845315051719"]
 
   default_tags {
     tags = {
@@ -28,8 +29,9 @@ provider "aws" {
 }
 
 provider "aws" {
-  alias  = "dr"
-  region = var.dr_region
+  alias               = "dr"
+  region              = var.dr_region
+  allowed_account_ids = ["845315051719"]
 
   default_tags {
     tags = {
