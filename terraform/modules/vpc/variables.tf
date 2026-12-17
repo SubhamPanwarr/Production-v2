@@ -19,10 +19,6 @@ variable "private_subnet_cidr" {
   type        = string
 }
 
-variable "tgw_subnet_cidr" {
-  description = "CIDR of the Transit Gateway attachment subnet"
-  type        = string
-}
 
 variable "availability_zone" {
   description = "Availability Zone"

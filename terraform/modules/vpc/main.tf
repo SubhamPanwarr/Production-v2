@@ -69,21 +69,8 @@ resource "aws_subnet" "private" {
 }
 
 # --------------------------------------------------
-# Dedicated TGW subnet
 # --------------------------------------------------
 
-resource "aws_subnet" "tgw" {
-  vpc_id            = aws_vpc.this.id
-  cidr_block        = var.tgw_subnet_cidr
-  availability_zone = var.availability_zone
-
-  tags = merge(
-    var.tags,
-    {
-      Name = "${var.vpc_name}-tgw-subnet"
-    }
-  )
-}
 
 # --------------------------------------------------
 # Public route table
@@ -138,21 +125,4 @@ resource "aws_route_table_association" "private" {
 }
 
 # --------------------------------------------------
-# TGW subnet route table
 # --------------------------------------------------
-
-resource "aws_route_table" "tgw" {
-  vpc_id = aws_vpc.this.id
-
-  tags = merge(
-    var.tags,
-    {
-      Name = "${var.vpc_name}-tgw-rt"
-    }
-  )
-}
-
-resource "aws_route_table_association" "tgw" {
-  subnet_id      = aws_subnet.tgw.id
-  route_table_id = aws_route_table.tgw.id
-}

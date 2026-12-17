@@ -14,9 +14,6 @@ output "private_subnet_id" {
   value = aws_subnet.private.id
 }
 
-output "tgw_subnet_id" {
-  value = aws_subnet.tgw.id
-}
 
 output "public_route_table_id" {
   value = try(aws_route_table.public[0].id, null)
