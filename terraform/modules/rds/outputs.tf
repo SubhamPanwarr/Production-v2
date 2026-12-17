@@ -69,3 +69,8 @@ output "cloudwatch_log_group_names" {
     name => log_group.name
   }
 }
+
+output "db_resource_id" {
+  description = "Immutable RDS resource ID for DR monitoring"
+  value       = aws_db_instance.this.resource_id
+}

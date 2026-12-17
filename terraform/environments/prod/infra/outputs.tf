@@ -143,3 +143,23 @@ output "cloudwatch_ebs_alarms" {
   description = "EBS monitoring alarm names"
   value       = module.cloudwatch.ebs_alarm_names
 }
+
+output "dr_monitoring_lambda_name" {
+  value = try(module.dr_monitoring[0].lambda_function_name, null)
+}
+
+output "dr_monitoring_sns_topic_arn" {
+  value = try(module.dr_monitoring[0].sns_topic_arn, null)
+}
+
+output "dr_monitoring_alarm_names" {
+  value = try(module.dr_monitoring[0].alarm_names, null)
+}
+
+output "dr_monitoring_log_group" {
+  value = try(module.dr_monitoring[0].log_group_name, null)
+}
+
+output "dr_monitoring_dashboard_name" {
+  value = try(module.dr_monitoring[0].dashboard_name, null)
+}
