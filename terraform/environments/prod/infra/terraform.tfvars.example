@@ -17,6 +17,6 @@ ecr_repository_name  = "production-app"
 
 create_rds_read_replica       = false
 create_cross_region_replica   = false
-enable_cross_region_backups   = false
+enable_cross_region_backups   = true
 create_cross_region_snapshot  = false
 enable_performance_insights   = false

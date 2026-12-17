@@ -80,3 +80,21 @@ output "rds_dr_kms_key_arn" {
 output "ecr_repository_url" {
   value = module.ecr.repository_url
 }
+
+output "dr_vpc_id" {
+  description = "Hyderabad DR VPC ID"
+  value       = aws_vpc.dr.id
+}
+
+output "dr_private_subnet_ids" {
+  description = "Hyderabad DR private subnet IDs"
+  value = [
+    aws_subnet.dr_private_a.id,
+    aws_subnet.dr_private_b.id
+  ]
+}
+
+output "rds_dr_backup_replication_id" {
+  description = "Cross-region automated backup replication ID"
+  value       = module.rds_dr.automated_backup_replication_id
+}

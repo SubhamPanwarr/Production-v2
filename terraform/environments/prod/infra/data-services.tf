@@ -44,7 +44,7 @@ module "rds" {
   max_allocated_storage = 100
   multi_az              = false
 
-  backup_retention_period = 1
+  backup_retention_period = 7
   backup_window           = "03:00-04:00"
   maintenance_window      = "Sun:04:00-Sun:05:00"
 
