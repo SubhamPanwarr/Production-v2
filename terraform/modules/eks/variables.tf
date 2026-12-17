@@ -117,3 +117,8 @@ variable "cloudwatch_log_retention_days" {
   type        = number
   default     = 7
 }
+
+variable "cluster_version" {
+  description = "Kubernetes version for the EKS cluster"
+  type        = string
+}

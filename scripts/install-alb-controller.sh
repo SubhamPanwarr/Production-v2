@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Production v3 uses Terraform to manage this controller.
+if [[ "${ALLOW_LEGACY_ALB_INSTALL:-false}" != "true" ]]; then
+  echo "Manual ALB controller installation is disabled for production v3."
+  echo "Use the Terraform production addons layer instead."
+  exit 1
+fi
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 INFRA_DIR="$ROOT_DIR/terraform/environments/prod/infra"
 ADDONS_DIR="$ROOT_DIR/terraform/environments/prod/addons"
@@ -10,7 +17,7 @@ ALB_CONTROLLER_ROLE_ARN="$(terraform -chdir="$ADDONS_DIR" output -raw alb_contro
 
 CLUSTER_NAME="$(terraform -chdir="$INFRA_DIR" output -raw eks_cluster_name)"
 VPC_ID="$(terraform -chdir="$INFRA_DIR" output -raw vpc_a_id)"
-AWS_REGION="${AWS_REGION:-us-east-1}"
+AWS_REGION="${AWS_REGION:-ap-south-1}"
 
 envsubst < "$ROOT_DIR/kubernetes/addons/aws-load-balancer-controller-serviceaccount.yaml" | kubectl apply -f -
 

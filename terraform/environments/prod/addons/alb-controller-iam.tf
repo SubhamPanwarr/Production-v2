@@ -1,5 +1,4 @@
-# AWS IAM only. The controller itself is installed after this Terraform
-# layer using the vendor-supported Helm chart.
+# IAM role and policy for the Terraform-managed AWS Load Balancer Controller.
 module "alb_controller_iam" {
   source = "../../../modules/alb-controller-iam"
 

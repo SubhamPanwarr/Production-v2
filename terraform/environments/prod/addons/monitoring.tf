@@ -59,6 +59,7 @@ resource "helm_release" "kube_prometheus_stack" {
 
   depends_on = [
     kubernetes_storage_class_v1.ebs_gp3,
+    aws_eks_addon.ebs_csi,
     kubernetes_secret_v1.grafana_admin
   ]
 }

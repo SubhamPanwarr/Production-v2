@@ -13,3 +13,18 @@ output "cluster_name" {
 output "vpc_id" {
   value = local.vpc_id
 }
+
+output "alb_controller_release_name" {
+  description = "AWS Load Balancer Controller Helm release"
+  value       = helm_release.alb_controller.name
+}
+
+output "alb_controller_release_status" {
+  description = "AWS Load Balancer Controller Helm release status"
+  value       = helm_release.alb_controller.status
+}
+
+output "alb_controller_service_account" {
+  description = "Service account used by the AWS Load Balancer Controller"
+  value       = kubernetes_service_account_v1.alb_controller.metadata[0].name
+}
