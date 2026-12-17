@@ -173,3 +173,58 @@ output "cloudwatch_ec2_disk_alarms" {
   description = "CloudWatch EC2 disk alarms"
   value       = module.cloudwatch.ec2_disk_alarm_names
 }
+
+output "vpc_flow_log_id" {
+  description = "Mumbai VPC Flow Log ID"
+  value       = module.vpc_flow_logs.flow_log_id
+}
+
+output "vpc_flow_log_group_name" {
+  description = "Mumbai VPC Flow Logs log group"
+  value       = module.vpc_flow_logs.log_group_name
+}
+
+output "vpc_flow_log_iam_role_arn" {
+  description = "IAM role used by Mumbai VPC Flow Logs"
+  value       = module.vpc_flow_logs.iam_role_arn
+}
+
+output "cloudtrail_name" {
+  description = "Multi-region CloudTrail trail name"
+  value       = module.cloudtrail.trail_name
+}
+
+output "cloudtrail_arn" {
+  description = "Multi-region CloudTrail ARN"
+  value       = module.cloudtrail.trail_arn
+}
+
+output "cloudtrail_audit_bucket_name" {
+  description = "Dedicated S3 audit bucket name"
+  value       = module.cloudtrail.audit_bucket_name
+}
+
+output "cloudtrail_audit_bucket_arn" {
+  description = "Dedicated S3 audit bucket ARN"
+  value       = module.cloudtrail.audit_bucket_arn
+}
+
+output "security_mumbai_rule_names" {
+  description = "Mumbai security EventBridge rules"
+  value       = module.security_mumbai.rule_names
+}
+
+output "security_hyderabad_rule_names" {
+  description = "Hyderabad security EventBridge rules"
+  value       = try(module.security_hyderabad[0].rule_names, {})
+}
+
+output "security_global_rule_names" {
+  description = "Global IAM security EventBridge rules"
+  value       = module.security_global.rule_names
+}
+
+output "global_security_sns_topic_arn" {
+  description = "Global IAM security SNS topic ARN"
+  value       = aws_sns_topic.global_security.arn
+}

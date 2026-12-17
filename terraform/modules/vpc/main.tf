@@ -45,7 +45,7 @@ resource "aws_subnet" "public" {
     var.tags,
     var.public_subnet_tags,
     {
-      Name = "${var.vpc_name}-public-subnet-2"
+      Name = "${var.vpc_name}-public-subnet-1"
     }
   )
 }

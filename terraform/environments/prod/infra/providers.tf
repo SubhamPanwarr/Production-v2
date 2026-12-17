@@ -42,3 +42,18 @@ provider "aws" {
     }
   }
 }
+
+provider "aws" {
+  alias               = "global"
+  region              = "us-east-1"
+  allowed_account_ids = ["845315051719"]
+
+  default_tags {
+    tags = {
+      Environment = var.environment
+      Project     = "Production"
+      ManagedBy   = "Terraform"
+      Owner       = "DevOps"
+    }
+  }
+}
