@@ -60,3 +60,21 @@ variable "ebs_volumes" {
   type        = map(string)
   default     = {}
 }
+
+variable "agent_instances" {
+  description = "EC2 instances running CloudWatch Agent"
+  type        = map(string)
+  default     = {}
+}
+
+variable "ec2_memory_threshold" {
+  description = "EC2 memory utilization alarm threshold"
+  type        = number
+  default     = 80
+}
+
+variable "ec2_disk_threshold" {
+  description = "EC2 disk utilization alarm threshold"
+  type        = number
+  default     = 80
+}

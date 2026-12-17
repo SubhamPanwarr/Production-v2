@@ -58,3 +58,19 @@ output "ebs_alarm_names" {
     name => alarm.alarm_name
   }
 }
+
+output "ec2_memory_alarm_names" {
+  description = "EC2 memory utilization alarm names"
+  value = {
+    for name, alarm in aws_cloudwatch_metric_alarm.ec2_memory :
+    name => alarm.alarm_name
+  }
+}
+
+output "ec2_disk_alarm_names" {
+  description = "EC2 disk utilization alarm names"
+  value = {
+    for name, alarm in aws_cloudwatch_metric_alarm.ec2_disk :
+    name => alarm.alarm_name
+  }
+}

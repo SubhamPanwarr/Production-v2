@@ -13,8 +13,9 @@ module "s3" {
 module "ec2_s3_iam" {
   source = "../../../modules/iam-ec2-s3"
 
-  role_name  = "prod-ec2-s3-role"
-  bucket_arn = module.s3.bucket_arn
+  role_name               = "prod-ec2-s3-role"
+  enable_cloudwatch_agent = true
+  bucket_arn              = module.s3.bucket_arn
 }
 
 # =======================================================

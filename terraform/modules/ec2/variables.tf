@@ -41,3 +41,9 @@ variable "iam_instance_profile" {
   type        = string
   default     = null
 }
+
+variable "user_data" {
+  description = "Startup script for the EC2 instance"
+  type        = string
+  default     = null
+}

@@ -163,3 +163,13 @@ output "dr_monitoring_log_group" {
 output "dr_monitoring_dashboard_name" {
   value = try(module.dr_monitoring[0].dashboard_name, null)
 }
+
+output "cloudwatch_ec2_memory_alarms" {
+  description = "CloudWatch EC2 memory alarms"
+  value       = module.cloudwatch.ec2_memory_alarm_names
+}
+
+output "cloudwatch_ec2_disk_alarms" {
+  description = "CloudWatch EC2 disk alarms"
+  value       = module.cloudwatch.ec2_disk_alarm_names
+}

@@ -30,3 +30,15 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "iam_instance_profile" {
+  description = "IAM instance profile for the Bastion"
+  type        = string
+  default     = null
+}
+
+variable "user_data" {
+  description = "Startup script for the Bastion"
+  type        = string
+  default     = null
+}

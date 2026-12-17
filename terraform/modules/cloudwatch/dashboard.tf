@@ -146,7 +146,8 @@ resource "aws_cloudwatch_dashboard" "infrastructure" {
     widgets = concat(
       local.dashboard_widgets,
       local.s3_dashboard_widgets,
-      local.ebs_dashboard_widgets
+      local.ebs_dashboard_widgets,
+      local.agent_dashboard_widgets
     )
   })
 }

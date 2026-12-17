@@ -34,6 +34,7 @@ resource "aws_instance" "this" {
   associate_public_ip_address = false
 
   iam_instance_profile = var.iam_instance_profile
+  user_data            = var.user_data
 
   vpc_security_group_ids = [
     aws_security_group.this.id

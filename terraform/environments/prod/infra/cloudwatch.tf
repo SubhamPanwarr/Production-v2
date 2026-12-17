@@ -13,6 +13,14 @@ module "cloudwatch" {
 
   ec2_cpu_threshold = 80
 
+  agent_instances = {
+    bastion = module.bastion.instance_id
+    ec2-a   = module.ec2_a.instance_id
+  }
+
+  ec2_memory_threshold = 80
+  ec2_disk_threshold   = 80
+
   rds_instances = {
     mysql = module.rds.db_instance_identifier
   }
