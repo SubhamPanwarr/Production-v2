@@ -1,0 +1,9 @@
+aws_region            = "ap-south-1"
+environment           = "prod"
+state_bucket          = "your-terraform-state-bucket"
+infra_state_key       = "production-v2-india/infra/terraform.tfstate"
+alb_name              = "production-app-alb"
+enable_alb_monitoring = false
+
+# Populate after the application ALB and target group exist.
+target_group_arn = null
