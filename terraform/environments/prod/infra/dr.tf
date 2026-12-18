@@ -59,7 +59,7 @@ module "rds_dr" {
   replica_instance_class          = "db.t3.micro"
 
   enable_cross_region_backups   = var.enable_cross_region_backups
-  cross_region_backup_retention = 7
+  cross_region_backup_retention = 1
 
   create_cross_region_snapshot = var.create_cross_region_snapshot
   source_snapshot_arn          = null

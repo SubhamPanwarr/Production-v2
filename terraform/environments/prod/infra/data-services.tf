@@ -45,7 +45,7 @@ module "rds" {
   max_allocated_storage = 100
   multi_az              = false
 
-  backup_retention_period = 7
+  backup_retention_period = 1
   backup_window           = "03:00-04:00"
   maintenance_window      = "Sun:04:00-Sun:05:00"
 
@@ -54,7 +54,8 @@ module "rds" {
   skip_final_snapshot      = true
 
   create_parameter_group = true
-  parameter_group_family = "mysql8.0"
+  engine_version         = "8.4.13"
+  parameter_group_family = "mysql8.4"
   slow_query_log_enabled = true
 
   enabled_cloudwatch_logs_exports = ["error", "slowquery"]

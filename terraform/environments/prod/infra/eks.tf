@@ -1,6 +1,7 @@
 module "eks" {
-  cluster_version = "1.37"
-  source          = "../../../modules/eks"
+  public_access_cidrs = [var.admin_cidr]
+  cluster_version     = "1.37"
+  source              = "../../../modules/eks"
 
   cluster_name                  = var.eks_cluster_name
   cloudwatch_log_retention_days = 7

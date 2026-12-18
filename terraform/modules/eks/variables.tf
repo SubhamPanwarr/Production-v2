@@ -122,3 +122,9 @@ variable "cluster_version" {
   description = "Kubernetes version for the EKS cluster"
   type        = string
 }
+
+variable "public_access_cidrs" {
+  description = "Trusted CIDR blocks allowed to access the public EKS API endpoint"
+  type        = list(string)
+  default     = null
+}

@@ -18,3 +18,14 @@ resource "aws_eks_access_policy_association" "devops_admin_cluster_admin" {
     type = "cluster"
   }
 }
+
+resource "aws_eks_access_entry" "jenkins_deployer" {
+  cluster_name      = module.eks.cluster_name
+  principal_arn     = aws_iam_user.jenkins_deployer.arn
+  type              = "STANDARD"
+  kubernetes_groups = ["production-jenkins-deployers"]
+
+  tags = merge(local.common_tags, {
+    Component = "Jenkins-EKS-Access"
+  })
+}

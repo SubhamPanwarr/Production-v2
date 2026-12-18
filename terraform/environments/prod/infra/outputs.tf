@@ -228,3 +228,13 @@ output "global_security_sns_topic_arn" {
   description = "Global IAM security SNS topic ARN"
   value       = aws_sns_topic.global_security.arn
 }
+
+output "jenkins_deployer_user_name" {
+  description = "Dedicated Jenkins deployment IAM user"
+  value       = aws_iam_user.jenkins_deployer.name
+}
+
+output "jenkins_deployer_user_arn" {
+  description = "Dedicated Jenkins deployment IAM principal ARN"
+  value       = aws_iam_user.jenkins_deployer.arn
+}

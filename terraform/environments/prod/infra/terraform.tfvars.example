@@ -22,3 +22,5 @@ create_cross_region_snapshot  = false
 enable_performance_insights   = false
 
 cloudwatch_alert_email = "your-email@example.com"
+
+jenkins_state_bucket_name = "<your-terraform-state-bucket>"
