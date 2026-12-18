@@ -8,6 +8,7 @@ locals {
   template_values = {
     ECR_REPOSITORY_URL = local.ecr_repository_url
     IMAGE_TAG          = var.image_tag
+    ALB_ADMIN_CIDR     = var.alb_admin_cidr
   }
 }
 

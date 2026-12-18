@@ -34,6 +34,7 @@ pipeline {
                     command -v terraform
                     command -v kubectl
                     command -v jq
+                    command -v trivy
 
                     docker info >/dev/null
 
@@ -99,7 +100,46 @@ pipeline {
             }
         }
 
-        stage('Build and push NGINX image') {
+        stage('Build NGINX image') {
+            steps {
+                sh '''
+                    set -eu
+
+                    ECR_URI="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY"
+
+                    docker build \
+                      --pull \
+                      --no-cache \
+                      --platform linux/amd64 \
+                      -t "$ECR_URI:$IMAGE_TAG" app
+                '''
+            }
+        }
+
+        stage('Trivy security gate') {
+            steps {
+                sh '''
+                    set -eu
+
+                    ECR_URI="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY"
+
+                    trivy image \
+                      --image-src docker \
+                      --scanners vuln \
+                      --severity HIGH,CRITICAL \
+                      --exit-code 1 \
+                      --no-progress \
+                      --timeout 10m \
+                      "$ECR_URI:$IMAGE_TAG"
+
+                    docker run --rm "$ECR_URI:$IMAGE_TAG" nginx -t
+
+                    echo "Trivy security gate passed"
+                '''
+            }
+        }
+
+        stage('Push image to Amazon ECR') {
             steps {
                 withCredentials([[
                     $class: 'AmazonWebServicesCredentialsBinding',
@@ -124,9 +164,6 @@ pipeline {
                             --username AWS \
                             --password-stdin "$ECR_REGISTRY"
 
-                        docker build \
-                          -t "$ECR_URI:$IMAGE_TAG" app
-
                         docker push "$ECR_URI:$IMAGE_TAG"
 
                         docker logout "$ECR_REGISTRY"
@@ -136,6 +173,9 @@ pipeline {
         }
 
         stage('Terraform workloads plan') {
+            environment {
+                ALB_ADMIN_CIDR = credentials('production-alb-admin-cidr')
+            }
             steps {
                 withCredentials([[
                     $class: 'AmazonWebServicesCredentialsBinding',
@@ -166,6 +206,7 @@ pipeline {
                           -var="eks_cluster_name=$EKS_CLUSTER" \
                           -var="ecr_repository_name=$ECR_REPOSITORY" \
                           -var="image_tag=$IMAGE_TAG" \
+                          -var="alb_admin_cidr=$ALB_ADMIN_CIDR" \
                           -out=production.tfplan
 
                         terraform -chdir="$WORKLOAD_DIR" show \
@@ -216,6 +257,9 @@ pipeline {
 
                         kubectl rollout status deployment/nginx \
                           -n production --timeout=5m
+
+                        kubectl rollout status statefulset/stateful-web \
+                          -n production --timeout=10m
 
                         kubectl get pods,svc,ingress \
                           -n production
