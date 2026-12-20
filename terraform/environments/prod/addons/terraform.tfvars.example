@@ -1,4 +1,5 @@
 aws_region      = "ap-south-1"
+dr_region       = "ap-south-2"
 environment     = "prod"
 state_bucket    = "<unique-state-bucket-name>"
 infra_state_key = "production-v2-india/infra/terraform.tfstate"

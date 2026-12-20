@@ -114,3 +114,135 @@ additionalPrometheusRulesMap:
             annotations:
               summary: "Production pod is restarting repeatedly"
               description: "A production container restarted more than three times in 15 minutes."
+  aws-infrastructure-alerts:
+    groups:
+      - name: "aws.infrastructure"
+        rules:
+          - alert: "AWSCloudWatchExporterUnavailable"
+            expr: "absent(up{job=\"aws-cloudwatch-exporter\"}) or up{job=\"aws-cloudwatch-exporter\"} == 0"
+            for: "5m"
+            labels:
+              severity: "critical"
+            annotations:
+              summary: "CloudWatch exporter scrape target is unavailable"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSCloudWatchAPIReadErrors"
+            expr: "sum(increase({__name__=~\"yace_cloudwatch_request_errors(_total)?\"}[15m])) > 0"
+            for: "10m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "Exporter has encountered CloudWatch API read errors"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSEC2MetricsMissing"
+            expr: "absent(aws_ec2_cpuutilization_average == aws_ec2_cpuutilization_average)"
+            for: "20m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "No valid EC2 CPU metric is being collected"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSEC2StatusCheckFailed"
+            expr: "aws_ec2_status_check_failed_maximum > 0"
+            for: "10m"
+            labels:
+              severity: "critical"
+            annotations:
+              summary: "EC2 status check failed"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSEC2HighCPU"
+            expr: "aws_ec2_cpuutilization_average > 80"
+            for: "15m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "EC2 CPU above 80 percent"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSEC2GuestHighMemory"
+            expr: "aws_cwagent_mem_used_percent_average > 80"
+            for: "15m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "EC2 guest memory utilization above 80 percent"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSEC2GuestHighDisk"
+            expr: "aws_cwagent_disk_used_percent_average > 80"
+            for: "15m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "EC2 guest root filesystem utilization above 80 percent"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSRDSMetricsMissing"
+            expr: "absent(aws_rds_cpuutilization_average == aws_rds_cpuutilization_average)"
+            for: "20m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "No valid RDS CPU metric is being collected"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSRDSHighCPU"
+            expr: "aws_rds_cpuutilization_average > 80"
+            for: "15m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "RDS CPU above 80 percent"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSRDSLowStorage"
+            expr: "aws_rds_free_storage_space_minimum < 2147483648"
+            for: "15m"
+            labels:
+              severity: "critical"
+            annotations:
+              summary: "RDS free storage below 2 GiB"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSNATPortAllocationErrors"
+            expr: "aws_natgateway_error_port_allocation_sum > 0"
+            for: "10m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "NAT gateway port allocation errors observed"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSALBUnhealthyTargets"
+            expr: "aws_applicationelb_un_healthy_host_count_maximum > 0"
+            for: "10m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "Application load balancer has unhealthy targets"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSALBNoHealthyTargets"
+            expr: "aws_applicationelb_healthy_host_count_minimum == 0"
+            for: "10m"
+            labels:
+              severity: "critical"
+            annotations:
+              summary: "ALB reported a minimum healthy target count of zero"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSALB5xx"
+            expr: "aws_applicationelb_httpcode_elb_5_xx_count_sum > 5"
+            for: "10m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "ALB generated more than five 5xx errors in a five-minute period"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSDRBackupUnhealthy"
+            expr: "aws_productionv2_dr_backup_healthy_minimum == 0"
+            for: "15m"
+            labels:
+              severity: "critical"
+            annotations:
+              summary: "Hyderabad cross-region backup monitor reports unhealthy"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."
+          - alert: "AWSDRRecoveryPointOld"
+            expr: "aws_productionv2_dr_recovery_point_age_minutes_maximum > 60"
+            for: "15m"
+            labels:
+              severity: "warning"
+            annotations:
+              summary: "Hyderabad recovery point is older than 60 minutes"
+              description: "Check the AWS infrastructure Grafana dashboard, exporter logs, and native CloudWatch metric. Resource labels identify the affected resource."

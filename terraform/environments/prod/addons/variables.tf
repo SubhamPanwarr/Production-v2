@@ -39,3 +39,9 @@ variable "grafana_admin_password" {
     error_message = "Grafana admin password must contain at least 16 characters."
   }
 }
+
+variable "dr_region" {
+  description = "Secondary region read by the AWS Prometheus exporter; match the infrastructure DR region."
+  type        = string
+  default     = "ap-south-2"
+}

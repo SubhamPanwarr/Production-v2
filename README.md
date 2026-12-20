@@ -1,5 +1,7 @@
 # Production-v2
 
+> **India monitoring branch:** For a fresh Mumbai (`ap-south-1`) / Hyderabad (`ap-south-2`) build with Terraform-managed Prometheus, Grafana, AWS metric collection and application monitoring, follow [the India Prometheus/Grafana runbook](docs/india-prometheus-grafana.md). The older US-region and Transit Gateway examples below are historical, not instructions for this branch.
+
 Production-style AWS + Amazon EKS project that separates **AWS infrastructure**, **EKS platform add-ons**, and **Kubernetes workloads** into independent layers.
 
 The repository is designed as a practical DevOps reference for building, deploying, operating, and troubleshooting a multi-AZ AWS/EKS environment with Terraform, Helm, Docker, and native Kubernetes YAML.

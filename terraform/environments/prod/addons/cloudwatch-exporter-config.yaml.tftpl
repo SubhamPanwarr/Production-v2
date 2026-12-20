@@ -1,0 +1,178 @@
+# Native AWS metrics are discovered dynamically; no hard-coded resource IDs.
+# Custom namespace jobs use ListMetrics also for native namespaces, including
+# untagged EBS volumes and ALBs created by the Kubernetes controller.
+# Sum metrics represent a CloudWatch period, not Prometheus counters.
+apiVersion: "v1alpha1"
+sts-region: "${primary_region}"
+discovery:
+  exportedTagsOnMetrics:
+    AWS/EC2: ["Name"]
+    AWS/RDS: ["Name"]
+    AWS/NATGateway: ["Name"]
+  jobs:
+    - type: "AWS/EC2"
+      regions: ["${primary_region}", "${dr_region}"]
+      dimensionNameRequirements: ["InstanceId"]
+      period: 300
+      length: 900
+      delay: 300
+      nilToZero: false
+      addCloudwatchTimestamp: false
+      metrics:
+        - name: "CPUUtilization"
+          statistics: ["Average"]
+        - name: "StatusCheckFailed"
+          statistics: ["Maximum"]
+        - name: "NetworkIn"
+          statistics: ["Sum"]
+        - name: "NetworkOut"
+          statistics: ["Sum"]
+    - type: "AWS/RDS"
+      regions: ["${primary_region}", "${dr_region}"]
+      dimensionNameRequirements: ["DBInstanceIdentifier"]
+      period: 300
+      length: 900
+      delay: 300
+      nilToZero: false
+      addCloudwatchTimestamp: false
+      metrics:
+        - name: "CPUUtilization"
+          statistics: ["Average"]
+        - name: "FreeableMemory"
+          statistics: ["Minimum"]
+        - name: "FreeStorageSpace"
+          statistics: ["Minimum"]
+        - name: "DatabaseConnections"
+          statistics: ["Maximum"]
+        - name: "ReadLatency"
+          statistics: ["Average"]
+        - name: "WriteLatency"
+          statistics: ["Average"]
+        - name: "ReplicaLag"
+          statistics: ["Maximum"]
+    - type: "AWS/NATGateway"
+      regions: ["${primary_region}", "${dr_region}"]
+      dimensionNameRequirements: ["NatGatewayId"]
+      period: 300
+      length: 900
+      delay: 300
+      nilToZero: false
+      addCloudwatchTimestamp: false
+      metrics:
+        - name: "BytesOutToDestination"
+          statistics: ["Sum"]
+        - name: "ActiveConnectionCount"
+          statistics: ["Maximum"]
+        - name: "PacketsDropCount"
+          statistics: ["Sum"]
+        - name: "ErrorPortAllocation"
+          statistics: ["Sum"]
+customNamespace:
+  - name: "ebs-volumes"
+    namespace: "AWS/EBS"
+    regions: ["${primary_region}", "${dr_region}"]
+    dimensionNameRequirements: ["VolumeId"]
+    period: 300
+    length: 900
+    delay: 300
+    nilToZero: false
+    addCloudwatchTimestamp: false
+    metrics:
+      - name: "VolumeReadOps"
+        statistics: ["Sum"]
+      - name: "VolumeWriteOps"
+        statistics: ["Sum"]
+      - name: "VolumeQueueLength"
+        statistics: ["Average"]
+      - name: "VolumeReadBytes"
+        statistics: ["Sum"]
+      - name: "VolumeWriteBytes"
+        statistics: ["Sum"]
+  - name: "alb-load-balancers"
+    namespace: "AWS/ApplicationELB"
+    regions: ["${primary_region}", "${dr_region}"]
+    dimensionNameRequirements: ["LoadBalancer"]
+    period: 300
+    length: 900
+    delay: 300
+    nilToZero: false
+    addCloudwatchTimestamp: false
+    metrics:
+      - name: "RequestCount"
+        statistics: ["Sum"]
+      - name: "HTTPCode_ELB_5XX_Count"
+        statistics: ["Sum"]
+      - name: "TargetResponseTime"
+        statistics: ["Average"]
+  - name: "alb-target-groups"
+    namespace: "AWS/ApplicationELB"
+    regions: ["${primary_region}", "${dr_region}"]
+    dimensionNameRequirements: ["LoadBalancer", "TargetGroup"]
+    period: 300
+    length: 900
+    delay: 300
+    nilToZero: false
+    addCloudwatchTimestamp: false
+    metrics:
+      - name: "HealthyHostCount"
+        statistics: ["Minimum"]
+      - name: "UnHealthyHostCount"
+        statistics: ["Maximum"]
+      - name: "HTTPCode_Target_5XX_Count"
+        statistics: ["Sum"]
+  - name: "s3-daily-storage"
+    namespace: "AWS/S3"
+    regions: ["${primary_region}", "${dr_region}"]
+    dimensionNameRequirements: ["BucketName", "StorageType"]
+    period: 86400
+    length: 259200
+    delay: 0
+    nilToZero: false
+    addCloudwatchTimestamp: false
+    metrics:
+      - name: "BucketSizeBytes"
+        statistics: ["Average"]
+      - name: "NumberOfObjects"
+        statistics: ["Average"]
+  - name: "ec2-guest-os"
+    namespace: "CWAgent"
+    regions: ["${primary_region}"]
+    dimensionNameRequirements: ["InstanceId"]
+    period: 300
+    length: 900
+    delay: 300
+    nilToZero: false
+    addCloudwatchTimestamp: false
+    metrics:
+      - name: "mem_used_percent"
+        statistics: ["Average"]
+      - name: "disk_used_percent"
+        statistics: ["Average"]
+  - name: "dr-backup-health"
+    namespace: "ProductionV2/DR"
+    regions: ["${dr_region}"]
+    dimensionNameRequirements: ["SourceDBResourceId"]
+    period: 1800
+    length: 5400
+    delay: 300
+    nilToZero: false
+    addCloudwatchTimestamp: false
+    metrics:
+      - name: "BackupHealthy"
+        statistics: ["Minimum"]
+      - name: "RecoveryPointAgeMinutes"
+        statistics: ["Maximum"]
+  - name: "dr-lambda"
+    namespace: "AWS/Lambda"
+    regions: ["${dr_region}"]
+    dimensionNameRequirements: ["FunctionName"]
+    period: 1800
+    length: 5400
+    delay: 300
+    nilToZero: false
+    addCloudwatchTimestamp: false
+    metrics:
+      - name: "Invocations"
+        statistics: ["Sum"]
+      - name: "Errors"
+        statistics: ["Sum"]

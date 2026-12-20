@@ -28,3 +28,12 @@ output "alb_controller_service_account" {
   description = "Service account used by the AWS Load Balancer Controller"
   value       = kubernetes_service_account_v1.alb_controller.metadata[0].name
 }
+
+output "cloudwatch_exporter_role_arn" {
+  description = "Read-only IRSA role for AWS infrastructure metric collection"
+  value       = aws_iam_role.cloudwatch_exporter.arn
+}
+
+output "cloudwatch_exporter_release_name" {
+  value = helm_release.cloudwatch_exporter.name
+}
