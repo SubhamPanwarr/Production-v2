@@ -1,5 +1,5 @@
 module "eks" {
-  public_access_cidrs = [var.admin_cidr]
+  public_access_cidrs = distinct(concat([var.admin_cidr], var.enable_github_actions ? var.github_actions_runner_ipv4_cidrs : []))
   cluster_version     = "1.37"
   source              = "../../../modules/eks"
 

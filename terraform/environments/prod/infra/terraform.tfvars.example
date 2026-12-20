@@ -24,3 +24,13 @@ enable_performance_insights   = false
 cloudwatch_alert_email = "your-email@example.com"
 
 jenkins_state_bucket_name = "<your-terraform-state-bucket>"
+
+# Migration is opt-in: configure protected GitHub environments before enabling.
+enable_github_actions = false
+
+# Optional: reuse an existing GitHub OIDC provider (if one already exists).
+# github_actions_existing_oidc_provider_arn = "arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com"
+
+# Only explicitly approved static runner egress IPv4 /32s. Leave empty if
+# using private connectivity or testing CI/image publishing without CD.
+github_actions_runner_ipv4_cidrs = []
