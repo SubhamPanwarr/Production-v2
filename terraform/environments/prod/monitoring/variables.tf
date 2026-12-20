@@ -27,11 +27,11 @@ variable "alb_name" {
 variable "enable_alb_monitoring" {
   description = "Enable monitoring after the application ALB is available"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "target_group_arn" {
-  description = "ARN of the application target group created by the ALB controller"
+  description = "Optional target group ARN override. Null discovers the current Ingress target group by ownership tags."
   type        = string
   default     = null
 }

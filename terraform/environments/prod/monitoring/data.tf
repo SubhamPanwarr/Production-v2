@@ -30,13 +30,14 @@ data "aws_lb_target_group" "application" {
   count = var.enable_alb_monitoring ? 1 : 0
 
   arn = var.target_group_arn
+  # For the current single-service Ingress, the controller's ownership tags
+  # identify the target group. If more groups are added, pass an exact ARN.
+  tags = var.target_group_arn == null ? {
+    "elbv2.k8s.aws/cluster" = data.terraform_remote_state.infra[0].outputs.eks_cluster_name
+    "ingress.k8s.aws/stack" = "production/production-app-ingress"
+  } : null
 
   lifecycle {
-    precondition {
-      condition     = var.target_group_arn != null
-      error_message = "Provide the application target group ARN before enabling ALB monitoring."
-    }
-
     postcondition {
       condition = contains(
         self.load_balancer_arns,

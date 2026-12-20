@@ -29,13 +29,19 @@ variable "app_service_account_name" {
   default = "production-app"
 }
 
-variable "grafana_admin_password" {
-  description = "Grafana admin password. Provide through TF_VAR_grafana_admin_password; do not commit it in a tfvars file."
-  type        = string
-  sensitive   = true
+variable "container_log_retention_days" {
+  description = "Retention for Container Insights log groups; keep short for the learning environment."
+  type        = number
+  default     = 7
 
   validation {
-    condition     = length(var.grafana_admin_password) >= 16
-    error_message = "Grafana admin password must contain at least 16 characters."
+    condition     = contains([1, 3, 5, 7, 14, 30, 60, 90], var.container_log_retention_days)
+    error_message = "Choose a supported CloudWatch Logs retention period."
   }
+}
+
+variable "cloudwatch_observability_addon_version" {
+  description = "Optional exact EKS add-on version. Null selects the AWS default compatible version."
+  type        = string
+  default     = null
 }

@@ -5,3 +5,6 @@ infra_state_key = "production-v2-india/infra/terraform.tfstate"
 
 app_namespace            = "production"
 app_service_account_name = "production-app"
+
+container_log_retention_days = 7
+# cloudwatch_observability_addon_version = "<compatible-version>"

@@ -1,5 +1,7 @@
 # Production-v2
 
+> **India CloudWatch-only monitoring branch:** follow [the CloudWatch rebuild and validation runbook](docs/india-cloudwatch-full.md). Older Prometheus/Grafana instructions elsewhere in this README describe the original alternative stack, not this branch.
+
 Production-style AWS + Amazon EKS project that separates **AWS infrastructure**, **EKS platform add-ons**, and **Kubernetes workloads** into independent layers.
 
 The repository is designed as a practical DevOps reference for building, deploying, operating, and troubleshooting a multi-AZ AWS/EKS environment with Terraform, Helm, Docker, and native Kubernetes YAML.
