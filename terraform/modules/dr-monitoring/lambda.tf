@@ -21,6 +21,7 @@ resource "aws_lambda_function" "backup_monitor" {
     variables = {
       DR_REGION             = var.dr_region
       SOURCE_DB_RESOURCE_ID = var.source_db_resource_id
+      REPLICATED_BACKUP_ARN = var.replicated_backup_arn
     }
   }
 
