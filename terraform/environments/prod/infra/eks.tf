@@ -14,7 +14,7 @@ module "eks" {
   # General-purpose node group
   instance_types = ["t3.small"]
   min_size       = 2
-  desired_size   = 3
+  desired_size   = 4 
   max_size       = 4
   capacity_type  = "ON_DEMAND"
 
