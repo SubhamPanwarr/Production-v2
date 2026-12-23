@@ -1,0 +1,51 @@
+kubeScheduler:
+  enabled: true
+  service:
+    enabled: false
+  serviceMonitor:
+    enabled: false
+
+kubeControllerManager:
+  enabled: true
+  service:
+    enabled: false
+  serviceMonitor:
+    enabled: false
+
+prometheus:
+  additionalRulesForClusterRole:
+    - apiGroups:
+        - metrics.eks.amazonaws.com
+      resources:
+        - kcm/metrics
+        - ksh/metrics
+      verbs:
+        - get
+
+  prometheusSpec:
+    additionalScrapeConfigs:
+      - job_name: kube-scheduler
+        scheme: https
+        metrics_path: /apis/metrics.eks.amazonaws.com/v1/ksh/container/metrics
+        scrape_interval: 30s
+        authorization:
+          type: Bearer
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        static_configs:
+          - targets:
+              - kubernetes.default.svc:443
+
+      - job_name: kube-controller-manager
+        scheme: https
+        metrics_path: /apis/metrics.eks.amazonaws.com/v1/kcm/container/metrics
+        scrape_interval: 30s
+        authorization:
+          type: Bearer
+          credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        static_configs:
+          - targets:
+              - kubernetes.default.svc:443

@@ -54,7 +54,8 @@ resource "helm_release" "kube_prometheus_stack" {
   wait             = true
 
   values = [
-    file("${path.module}/monitoring-values.yaml")
+    file("${path.module}/monitoring-values.yaml"),
+    file("${path.module}/monitoring-eks-control-plane.yaml")
   ]
 
   depends_on = [
