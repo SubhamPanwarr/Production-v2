@@ -2090,3 +2090,106 @@ GitHub -> Jenkins Terraform init/validate/plan
 Use a dedicated least-privilege Terraform provisioning identity and securely stored environment variables. Never apply the existing full infrastructure configuration against a new empty state file: duplicate resources, state conflicts and costs can result. A brand-new cluster requires namespace, RBAC and workload bootstrap before the existing CD image-update stage can succeed.
 
 Currently Jenkins executes on WSL Ubuntu; a Jenkins server/agent on EC2 or another managed host would eliminate dependence on manually starting Ubuntu. Neither Jenkins-driven infrastructure provisioning nor Jenkins hosting migration has been implemented yet.
+
+---
+
+## December 23, 2026 - India Monitoring Implementation
+
+**Branch:** feature/india-regions-prometheus-grafana
+
+**Status:** Successfully implemented and validated for the lab scope.
+
+### Regional Architecture
+
+- Primary region: Mumbai (ap-south-1)
+- Disaster recovery region: Hyderabad (ap-south-2)
+- Cross-region RDS automated backup replication
+- Transit Gateway excluded
+- Infrastructure and monitoring automated through Terraform and Helm
+
+### Monitoring Architecture
+
+    AWS Resources -> CloudWatch -> YACE -> Prometheus -> Grafana
+    Kubernetes and NGINX Exporters -> Prometheus -> Grafana
+    Prometheus Alert Rules -> Alertmanager
+
+### Monitoring Coverage
+
+| AWS Resource | Metrics Monitored |
+|---|---|
+| EC2 | CPU, status checks and network traffic |
+| EC2 Guest OS | Memory and filesystem utilization |
+| EBS | Read/write operations, bytes and queue length |
+| RDS MySQL | CPU, storage, memory, connections and latency |
+| NAT Gateway | Traffic, connections and packet drops |
+| ALB | Requests, latency, target health and errors |
+| S3 | Daily bucket size and object count |
+| EKS | Worker nodes, scheduler and controller manager |
+| Kubernetes | Pods, deployments, HPA, restarts and storage |
+| NGINX | Availability, requests and active connections |
+| Hyderabad DR | Backup health, recovery point age and Lambda errors |
+
+### Grafana Dashboards
+
+- Production-v2 Application Monitoring
+- Production-v2 AWS Infrastructure
+- Production-v2 Hyderabad DR
+
+All three custom dashboards were successfully validated.
+
+### Disaster Recovery Validation
+
+| Metric | Observed Result |
+|---|---|
+| Backup health | Healthy (1) |
+| Recovery point age | Approximately 16.9 minutes |
+| Latest reported Lambda errors | 0 |
+| Recovery point alert threshold | 60 minutes |
+| Active DR read replica | Not deployed |
+
+An actual database restoration test remains pending.
+
+### Alerting
+
+- 16 custom AWS infrastructure and DR alert rules.
+- 2 custom production application alert rules.
+- Prometheus and Alertmanager integration verified.
+- External email and Slack notifications remain pending.
+
+### Troubleshooting Completed
+
+1. EKS pod capacity and StatefulSet scheduling issues.
+2. Hyderabad replicated backup ARN lookup failure.
+3. CloudWatch metric collection returning NaN.
+4. EKS managed scheduler and controller manager scraping.
+5. Terraform Helm configuration syntax error.
+6. AWS credential configuration error.
+
+### Git Commit History
+
+| Commit | Description |
+|---|---|
+| e43811d | AWS infrastructure monitoring implementation |
+| ac19b9e | EKS pod capacity and Hyderabad DR fixes |
+| 4310e62 | EKS managed control plane monitoring |
+
+### Production Improvements
+
+- Configure external alert notifications.
+- Implement centralized application logging with Grafana Loki.
+- Improve worker node capacity and workload distribution.
+- Configure missing and stale DR metric alerts.
+- Optimize CloudWatch API request costs.
+- Perform DR restoration and failover testing.
+
+### Next Project Milestones
+
+1. Comprehensive AWS-native CloudWatch monitoring.
+2. CloudWatch versus Prometheus and Grafana comparison.
+3. Jenkins to GitHub Actions migration.
+
+### Deployment Runbook
+
+Refer to the [India monitoring runbook](docs/india-prometheus-grafana.md)
+for deployment, verification and cleanup instructions.
+
