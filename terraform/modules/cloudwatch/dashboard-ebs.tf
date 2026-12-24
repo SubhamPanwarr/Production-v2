@@ -51,7 +51,7 @@ locals {
         metrics = [
           [
             {
-              expression = "SEARCH('{AWS/EBS,VolumeId} MetricName=\"${config.metric}\"', '${config.stat}', 300)"
+              expression = "SEARCH('{AWS/EBS,${config.metric == "VolumeStalledIOCheck" ? "VolumeId,InstanceId" : "VolumeId"}} MetricName=\"${config.metric}\"', '${config.stat}', 300)"
               id         = "e1"
             }
           ]

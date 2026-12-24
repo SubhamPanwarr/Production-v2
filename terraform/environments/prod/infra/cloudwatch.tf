@@ -34,6 +34,11 @@ module "cloudwatch" {
     ec2-a-root   = module.ec2_a.root_volume_id
   }
 
+  ebs_volume_instance_ids = {
+    bastion-root = module.bastion.instance_id
+    ec2-a-root   = module.ec2_a.instance_id
+  }
+
   s3_buckets = {
     app-data = module.s3.bucket_name
   }

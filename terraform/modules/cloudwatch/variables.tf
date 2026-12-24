@@ -78,3 +78,9 @@ variable "ec2_disk_threshold" {
   type        = number
   default     = 80
 }
+
+variable "ebs_volume_instance_ids" {
+  description = "Map of EBS volume names to attached EC2 instance IDs"
+  type        = map(string)
+  default     = {}
+}
