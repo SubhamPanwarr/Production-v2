@@ -2,18 +2,21 @@
 
 > **India CloudWatch-only monitoring branch:** follow [the CloudWatch rebuild and validation runbook](docs/india-cloudwatch-full.md). Older Prometheus/Grafana instructions elsewhere in this README describe the original alternative stack, not this branch.
 
+> **Latest verified progress (24 December 2026):** AWS-native CloudWatch monitoring deployed in Mumbai and Hyderabad, four custom dashboards validated for the planned lab scope, 31 alarms evaluated (30 OK, one genuine RDS memory alarm, zero insufficient data), and the EBS stalled-I/O metric fix applied and pushed. [Read the December 24 validation](#december-24-2026--aws-cloudwatch-monitoring-validation).
+
 Production-style AWS + Amazon EKS project that separates **AWS infrastructure**, **EKS platform add-ons**, and **Kubernetes workloads** into independent layers.
 
 The repository is designed as a practical DevOps reference for building, deploying, operating, and troubleshooting a multi-AZ AWS/EKS environment with Terraform, Helm, Docker, and native Kubernetes YAML.
 
 > The original `Production` repository is intentionally kept unchanged so the older implementation can be compared with this refactored `Production-v2` architecture.
 
-> **Latest verified progress (30 October 2026):** Integrated Jenkins CI/CD Build #2 published and deployed `ci-2-4f82d39` to the isolated EKS preview, with manual approval, scoped RBAC, Rolling Update and automated HTTP verification all passing. An intentionally failed image rollout was also recovered by rollback. Terraform provisioning through Jenkins is **planned, not yet implemented**. [Read October 30 update](#october-30-2026--integrated-jenkins-cicd-and-eks-preview-release).
+> **Historical progress (30 October 2026):** Integrated Jenkins CI/CD Build #2 published and deployed `ci-2-4f82d39` to the isolated EKS preview, with manual approval, scoped RBAC, Rolling Update and automated HTTP verification all passing. An intentionally failed image rollout was also recovered by rollback. Terraform provisioning through Jenkins is **planned, not yet implemented**. [Read October 30 update](#october-30-2026--integrated-jenkins-cicd-and-eks-preview-release).
 
 ---
 
 ## Table of Contents
 
+- [December 24, 2026 — AWS CloudWatch monitoring validation](#december-24-2026--aws-cloudwatch-monitoring-validation)
 - [Project Goals](#project-goals)
 - [High-Level Architecture](#high-level-architecture)
 - [Repository Structure](#repository-structure)
@@ -37,6 +40,135 @@ The repository is designed as a practical DevOps reference for building, deployi
 - [Example Voting Application on Amazon EKS](#example-voting-application-on-amazon-eks)
 - [October 29, 2026 — CI and EKS Preview Validation](#october-29-2026--jenkins-ci-amazon-ecr-and-eks-preview-validation)
 - [October 30, 2026 — Integrated Jenkins CI/CD and EKS Preview Release](#october-30-2026--integrated-jenkins-cicd-and-eks-preview-release)
+
+---
+
+## December 24, 2026 — AWS CloudWatch monitoring validation
+
+**Status:** Successfully deployed and validated for the planned lab scope; final observation on December 24, 2026 (IST).
+
+**Branch:** `feature/india-regions-cloudwatch-full` — an independent AWS-native monitoring experiment. The `v3` and Prometheus/Grafana branches remain unchanged.
+
+### Regional architecture and deployment
+
+| Region | Role |
+| --- | --- |
+| Mumbai (`ap-south-1`) | Primary multi-AZ VPC, bastion and private EC2, EKS, NGINX, ALB, RDS MySQL, EBS, S3 and infrastructure/application observability |
+| Hyderabad (`ap-south-2`) | DR VPC, encrypted cross-region RDS automated backup replication and backup-health monitoring (no active DR replica) |
+| N. Virginia (`us-east-1`) | Global IAM security-event notification infrastructure only |
+
+No Transit Gateway was provisioned. The fresh build reused the India remote-state backend after the earlier Prometheus/Grafana environment had been destroyed and its state verified empty. Do not run these experiments concurrently against the same live state or named resources.
+
+Terraform deployment order: `infra` → `addons` → `bootstrap` → `workloads` → `monitoring`. The final root configures ALB alarms and the dashboard after the Ingress controller creates the load balancer and target group.
+
+### Monitoring architecture
+
+```text
+AWS services (EC2, EBS, RDS, NAT, S3, ALB) -> native CloudWatch metrics
+Standalone EC2 -> CloudWatch Agent -> guest memory/filesystem metrics
+EKS nodes/workloads -> CloudWatch Agent -> Container Insights metrics
+NGINX stdout/stderr -> Fluent Bit -> CloudWatch Logs
+  -> metric filters -> custom request/error metrics
+  -> Logs Insights -> request latency and recent application logs
+Hyderabad RDS backup -> scheduled Lambda -> custom DR metrics
+Metrics -> CloudWatch dashboards and alarms -> regional SNS topics
+Security events -> EventBridge -> SNS; CloudTrail audit -> S3
+```
+
+The EKS managed `amazon-cloudwatch-observability` add-on (`v8.0.1-eksbuild.1`) reported `ACTIVE` with no health issues. Five CloudWatch Agent pods and five Fluent Bit pods were Ready across five Linux nodes; the controller manager was Running. IRSA grants the agent AWS publishing permissions. No Prometheus, Grafana, YACE or Alertmanager deployment is required by this branch.
+
+### Metric and log coverage
+
+| Component | Configured telemetry / purpose |
+| --- | --- |
+| EC2/bastion | CPU utilization, status checks, guest memory and root filesystem utilization |
+| EBS | Read/write operations and bytes, queue length, stalled I/O |
+| RDS MySQL | CPU, database connections, free storage and freeable memory |
+| NAT Gateway | Port allocation errors and packet drops |
+| S3 | Daily bucket size and object count (datapoints not yet verified) |
+| EKS Container Insights | Node CPU, memory, filesystem, health and pod/container resource and status metrics |
+| NGINX | Running pods, CPU/memory, request counts, HTTP 4xx/5xx and log-derived p95 request latency |
+| ALB | Request count, active/new connections, processed bytes, target response time, healthy/unhealthy targets, ELB and target errors |
+| Hyderabad DR | Backup health, recovery point age, Lambda invocations and errors |
+
+Four Container Insights log groups (`/aws/containerinsights/production-eks-cluster/application`, `dataplane`, `host`, `performance`, each under the same prefix) were verified with seven-day retention. Other configured logs include EKS control-plane logs, VPC Flow Logs, RDS error and slow-query logs, and the DR Lambda log group. CloudTrail audit events are delivered to S3; security-event notifications use EventBridge and SNS.
+
+NGINX emits structured key/value access logs such as `cw_access method=GET status=200 request_time=0.000`, excluding probe traffic and sensitive request fields such as query strings. Three CloudWatch Logs metric filters publish `RequestCount`, `HTTP4xxCount` and `HTTP5xxCount` to `ProductionV2/production-eks-cluster/Application`; Logs Insights computes p95 from the request duration. The app logs and custom metrics showed successful requests and deliberate 404 responses. No intentional 5xx or load test was performed.
+
+### Four CloudWatch dashboards
+
+| Dashboard | Observed results |
+| --- | --- |
+| `prod-mumbai-infrastructure` | EC2, RDS, EBS and NAT metrics plotted; corrected stalled-I/O widget displays data; S3 widgets configured |
+| `prod-mumbai-eks-application` | Five nodes, zero failed nodes, three running NGINX pods, application request/error metrics, p95 latency and recent application logs |
+| `prod-production-app-alb-monitoring` | Three healthy application targets, request traffic and response times; 5xx widgets had no datapoints during the healthy test |
+| `prod-hyderabad-dr` | Backup health = 1, recovery point age approximately 15–15.5 minutes, latest observed Lambda errors = 0 |
+
+### Final alarm validation
+
+| Region | Total | OK | ALARM | INSUFFICIENT_DATA |
+| --- | ---: | ---: | ---: | ---: |
+| Mumbai (`ap-south-1`) | 28 | 27 | 1 | 0 |
+| Hyderabad (`ap-south-2`) | 3 | 3 | 0 | 0 |
+| **Total** | **31** | **30** | **1** | **0** |
+
+The Mumbai infrastructure root owns 16 metric alarms, the Hyderabad DR monitor owns three, the EKS/application add-ons own six, and the ALB monitoring root owns six. These are the observed states at validation time, not a guarantee of future health.
+
+The only active alarm, `prod-mysql-low-memory`, was a genuine threshold breach on the lab `db.t3.micro`: the last three freeable-memory samples were approximately 69–74 MiB, below the configured 128 MiB threshold. The alarm was retained; production remediation would require memory/query/connection analysis and appropriate sizing rather than suppressing the alert.
+
+### EBS stalled-I/O metric dimension fix
+
+The initial dashboard had no stalled-I/O datapoints and both root-volume alarms were in `INSUFFICIENT_DATA`. The observed `AWS/EBS` `VolumeStalledIOCheck` series uses **both `VolumeId` and `InstanceId`**. The previous query supplied only `VolumeId`. Other EBS dashboard metrics retain their existing `VolumeId` search schema.
+
+| Terraform file | Change |
+| --- | --- |
+| `terraform/modules/cloudwatch/variables.tf` | Added `ebs_volume_instance_ids` map |
+| `terraform/environments/prod/infra/cloudwatch.tf` | Passed dynamic attached instance IDs for `bastion-root` and `ec2-a-root` |
+| `terraform/modules/cloudwatch/alarms-ebs.tf` | Added the matching `InstanceId` alarm dimension |
+| `terraform/modules/cloudwatch/dashboard-ebs.tf` | Updated the stalled-I/O search to include both dimensions |
+
+Terraform applied **0 added, 3 changed, 0 destroyed** (the infrastructure dashboard and two alarms). Both `prod-bastion-root-stalled-io` and `prod-ec2-a-root-stalled-io` subsequently reported `OK`, with the correct volume and instance dimensions. The dashboard plotted zero-valued stalled-I/O datapoints rather than `No data available`. No IDs were hardcoded.
+
+### Verified commits
+
+| Commit | Description |
+| --- | --- |
+| [`ae86d6a`](https://github.com/SubhamPanwarr/Production-v2/commit/ae86d6a) | Implement CloudWatch infrastructure and application monitoring |
+| [`516f6f9`](https://github.com/SubhamPanwarr/Production-v2/commit/516f6f9) | Fix EKS pod capacity and Hyderabad DR backup monitoring |
+| [`0ddf41d`](https://github.com/SubhamPanwarr/Production-v2/commit/0ddf41d5cc89f587118729a8e52580d4ba4c5dcf) | Fix CloudWatch EBS stalled IO metric dimensions |
+
+The last code commit was pushed successfully, and the local working tree was clean before this documentation update.
+
+### Rebuild and verification
+
+Use the [India CloudWatch-only runbook](docs/india-cloudwatch-full.md) for a fresh deployment, verification and cleanup. The older US-region architecture and CI/CD sections below are historical reference, not instructions for the India CloudWatch branch.
+
+```bash
+git switch feature/india-regions-cloudwatch-full
+export AWS_PROFILE=production-v2
+export AWS_PAGER=''
+aws sts get-caller-identity
+
+for region in ap-south-1 ap-south-2; do
+  echo "===== $region ====="
+  aws cloudwatch describe-alarms --region "$region" \
+    --alarm-name-prefix prod- \
+    --query 'MetricAlarms[].StateValue' --output json | jq -r '.[]' | sort | uniq -c
+done
+
+aws cloudwatch describe-alarms --region ap-south-1 \
+  --alarm-names prod-bastion-root-stalled-io prod-ec2-a-root-stalled-io \
+  --query 'MetricAlarms[].{Name:AlarmName,State:StateValue,Dimensions:Dimensions}'
+```
+
+### Limitations and next steps
+
+- Verify S3 daily metric datapoints and end-to-end SNS notification delivery. The Mumbai and Hyderabad email subscriptions were confirmed and an SNS test publish was accepted; actual email receipt was not verified.
+- Address the genuine RDS memory alert for production sizing and test HPA scaling, sustained traffic and the 5xx alarm path in an isolated lab.
+- Perform an actual Hyderabad database restore/failover exercise and measure RPO/RTO. Backup health does not prove recoverability; no active DR replica was deployed.
+- Application Signals/distributed tracing and business-level metrics were not implemented. This is an AWS-native metrics/logs/alerts baseline for the observed lab, not a production readiness certification.
+- Tear down in dependency order (`monitoring` → `workloads` → `bootstrap` → `addons` → `infra`), verifying ingress/load balancer and PVC cleanup while controllers are available. Check Mumbai, Hyderabad and global security resources for leftovers; preserve the Terraform state bucket. Cleanup has not yet been verified for this run.
+- Compare this implementation with the independent Prometheus/Grafana lab, including observability coverage, resource overhead, operational effort and measured costs.
 
 ---
 
