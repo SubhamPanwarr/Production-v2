@@ -16,7 +16,8 @@ resource "aws_cloudwatch_metric_alarm" "ebs_stalled_io" {
   comparison_operator = "GreaterThanOrEqualToThreshold"
 
   dimensions = {
-    VolumeId = each.value
+    VolumeId   = each.value
+    InstanceId = var.ebs_volume_instance_ids[each.key]
   }
 
   alarm_actions = [aws_sns_topic.alerts.arn]
