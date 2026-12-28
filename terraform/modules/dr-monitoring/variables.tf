@@ -30,3 +30,8 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "replicated_backup_arn" {
+  description = "ARN of the replicated RDS automated backup in the DR region"
+  type        = string
+}

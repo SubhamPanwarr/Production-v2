@@ -10,6 +10,7 @@ module "dr_monitoring" {
   environment           = var.environment
   dr_region             = var.dr_region
   source_db_resource_id = module.rds.db_resource_id
+  replicated_backup_arn = module.rds_dr.automated_backup_replication_id
   alert_email           = var.cloudwatch_alert_email
 
   recovery_point_threshold_minutes = 60

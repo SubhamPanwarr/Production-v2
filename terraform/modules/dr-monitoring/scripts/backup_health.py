@@ -3,9 +3,11 @@ import json
 import boto3
 
 from datetime import datetime, timezone
+from botocore.exceptions import ClientError
 
 REGION = os.environ["DR_REGION"]
 SOURCE_DB_ID = os.environ["SOURCE_DB_RESOURCE_ID"]
+BACKUP_ARN = os.environ["REPLICATED_BACKUP_ARN"]
 NAMESPACE = "ProductionV2/DR"
 
 rds = boto3.client("rds", region_name=REGION)
@@ -18,28 +20,28 @@ def lambda_handler(event, context):
     recovery_age = None
     candidates = []
 
-    paginator = rds.get_paginator(
-        "describe_db_instance_automated_backups"
-    )
+    try:
+        response = rds.describe_db_instance_automated_backups(
+            DBInstanceAutomatedBackupsArn=BACKUP_ARN
+        )
+    except ClientError as error:
+        if error.response["Error"]["Code"] != "DBInstanceAutomatedBackupNotFound":
+            raise
 
-    for page in paginator.paginate(
-        DbiResourceId=SOURCE_DB_ID
-    ):
-        for backup in page.get(
-            "DBInstanceAutomatedBackups", []
-        ):
-            status = backup.get("Status", "").lower()
+        print("Replicated backup not found")
+        response = {"DBInstanceAutomatedBackups": []}
 
-            restore_window = backup.get(
-                "RestoreWindow", {}
-            )
+    for backup in response.get("DBInstanceAutomatedBackups", []):
 
-            latest_time = restore_window.get(
-                "LatestTime"
-            )
+        if backup.get("DbiResourceId") != SOURCE_DB_ID:
+            continue
 
-            if status in ("active", "replicating") and latest_time:
-                candidates.append(latest_time)
+        status = backup.get("Status", "").lower()
+        restore_window = backup.get("RestoreWindow", {})
+        latest_time = restore_window.get("LatestTime")
+
+        if status in ("active", "replicating") and latest_time:
+            candidates.append(latest_time)
 
     if candidates:
         latest_time = max(candidates)
