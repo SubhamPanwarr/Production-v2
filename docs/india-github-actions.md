@@ -33,7 +33,7 @@ At repository level under Settings > Secrets and variables > Actions > Variables
 - ENABLE_GITHUB_ACTIONS_PUBLISH = false
 - ENABLE_GITHUB_ACTIONS_DEPLOY = false
 - PRODUCTION_DEPLOY_RUNNER = unset
-- GITHUB_ACTIONS_DEPLOY_MODE = plan
+- GHA_DEPLOY_MODE = plan
 
 AWS role ARNs and state bucket name are configuration variables, not AWS credentials. Store the actual ALB administrator IPv4 /32 as an environment secret. Do not put AWS_ACCESS_KEY_ID or AWS_SECRET_ACCESS_KEY in the repository.
 
@@ -66,9 +66,9 @@ There is no suitable secure deployment runner configured by this patch. Until a 
 
 Disable Jenkins deployment triggers for this same state before enabling GitHub Actions deployment. Do not run WSL or Jenkins plans/applies concurrently against the workload state. The existing S3 lock remains enabled.
 
-Set PRODUCTION_DEPLOY_RUNNER to the exact approved runner label/name, ENABLE_GITHUB_ACTIONS_DEPLOY=true and GITHUB_ACTIONS_DEPLOY_MODE=plan. Trigger a reviewed push; approve production-publish and production-deploy. Confirm the deployment role can reach EKS and has its restricted RBAC, the ECR digest matches, and the sanitized resource actions in the plan summary are expected. The default plan mode never applies resources.
+Set PRODUCTION_DEPLOY_RUNNER to the exact approved runner label/name, ENABLE_GITHUB_ACTIONS_DEPLOY=true and GHA_DEPLOY_MODE=plan. Trigger a reviewed push; approve production-publish and production-deploy. Confirm the deployment role can reach EKS and has its restricted RBAC, the ECR digest matches, and the sanitized resource actions in the plan summary are expected. The default plan mode never applies resources.
 
-For an actual approved lab deployment, set GITHUB_ACTIONS_DEPLOY_MODE=apply and trigger another reviewed run. The environment reviewer approves the deployment job **before** a fresh plan is generated. The job rejects deletes/replacements and applies that exact fresh plan on the same runner. This is not post-plan human approval of the exact binary plan: perform the plan-mode dry run first or use a privately reviewed local plan if that approval model is required. Public GitHub job artifacts must not contain sensitive Terraform state or saved plans.
+For an actual approved lab deployment, set GHA_DEPLOY_MODE=apply and trigger another reviewed run. The environment reviewer approves the deployment job **before** a fresh plan is generated. The job rejects deletes/replacements and applies that exact fresh plan on the same runner. This is not post-plan human approval of the exact binary plan: perform the plan-mode dry run first or use a privately reviewed local plan if that approval model is required. Public GitHub job artifacts must not contain sensitive Terraform state or saved plans.
 
 Check the NGINX Deployment and stateful workload rollouts, pods, ALB health and monitoring dashboards. If a job fails, inspect AWS/EKS and state privately in WSL; no raw plan/apply logs are exposed in the public workflow. Never force-unlock without confirming the lock holder. For rollback, use a previously verified immutable ECR tag through a reviewed local workloads Terraform plan (do not bypass state by editing live resources); investigate the failure before restarting deployment.
 

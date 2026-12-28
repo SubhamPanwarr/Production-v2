@@ -233,5 +233,5 @@ jobs:
           ALB_ADMIN_CIDR: ${{ secrets.ALB_ADMIN_CIDR }}
           IMAGE_TAG: ${{ needs.publish.outputs.image_tag }}
           EXPECTED_DIGEST: ${{ needs.publish.outputs.image_digest }}
-          DEPLOY_MODE: ${{ vars.GITHUB_ACTIONS_DEPLOY_MODE || 'plan' }}
+          DEPLOY_MODE: ${{ vars.GHA_DEPLOY_MODE || 'plan' }}
         run: bash scripts/github-actions-deploy-workloads.sh
