@@ -258,11 +258,9 @@ jobs:
       github.repository == 'SubhamPanwarr/Production-v2' &&
       github.ref == 'refs/heads/feature/india-regions-github-actions' &&
       vars.ENABLE_GITHUB_ACTIONS_PUBLISH == 'true' &&
-      vars.ENABLE_GITHUB_ACTIONS_DEPLOY == 'true' &&
-      vars.PRODUCTION_DEPLOY_RUNNER != ''
-    # Set to an approved private-connected or fixed-egress Linux x64 runner.
-    # No default deployment runner is used when the variable is empty.
-    runs-on: ${{ vars.PRODUCTION_DEPLOY_RUNNER || 'ubuntu-24.04' }}
+      vars.ENABLE_GITHUB_ACTIONS_DEPLOY == 'true'
+    # Ephemeral GitHub-hosted runner with restricted SSM connectivity.
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     environment: production-deploy
     concurrency:
@@ -283,6 +281,19 @@ jobs:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
 
+      - name: Install checksum-pinned Session Manager plugin
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/session-manager-plugin.deb"
+          curl -fsSL --retry 3 \
+            https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb \
+            -o "$package"
+          echo "f042771a760edf8397c05bcd163179b60016ef2c374cab8df3d9da91e5da6200  $package" | sha256sum -c -
+          sudo dpkg -i "$package"
+          test "$(session-manager-plugin --version)" = "1.2.936.0"
+          rm -f "$package"
+
       - name: Authenticate as restricted EKS deployment role
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
@@ -296,6 +307,7 @@ jobs:
       - name: Verify access, plan, guard and optionally apply workloads
         shell: bash
         env:
+          SSM_TARGET_ID: ${{ vars.SSM_TARGET_ID }}
           TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
           ALB_ADMIN_CIDR: ${{ secrets.ALB_ADMIN_CIDR }}
           IMAGE_TAG: ${{ needs.publish.outputs.image_tag }}

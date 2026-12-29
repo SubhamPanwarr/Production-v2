@@ -10,7 +10,9 @@ umask 077
 DEPLOY_MODE="${DEPLOY_MODE:-plan}"
 case "$DEPLOY_MODE" in plan|apply) ;; *) echo "Invalid deployment mode"; exit 1 ;; esac
 [[ "$IMAGE_TAG" =~ ^nginx-gha-[0-9]+-[0-9]+-[0-9a-f]{7}$ ]]
-for tool in aws terraform kubectl jq; do command -v "$tool" >/dev/null; done
+: "${SSM_TARGET_ID:?Set SSM_TARGET_ID in production-deploy}"
+[[ "$SSM_TARGET_ID" =~ ^i-[0-9a-f]+$ ]]
+for tool in aws terraform kubectl jq session-manager-plugin setsid; do command -v "$tool" >/dev/null; done
 test "$AWS_REGION" = "ap-south-1"
 test "$AWS_ACCOUNT_ID" = "845315051719"
 
@@ -88,11 +90,88 @@ fi
 echo "ECR security gate passed."
 
 private_dir="$(mktemp -d "$RUNNER_TEMP/production-deploy.XXXXXX")"
-trap 'rm -rf "$private_dir"' EXIT
+tunnel_pid=""
+
+cleanup() {
+  rc=$?
+  trap - EXIT
+
+  session_id="$(sed -nE 's/.*Starting session with SessionId: ([A-Za-z0-9_-]+).*/\1/p' "$private_dir/ssm.log" 2>/dev/null | head -n 1 || true)"
+
+  if [[ -n "$session_id" ]]; then
+    if ! timeout 20s aws ssm terminate-session --session-id "$session_id" >/dev/null 2>&1; then
+      echo "Warning: SSM session cleanup could not be confirmed."
+      rc=1
+    fi
+  fi
+
+  if [[ -n "$tunnel_pid" ]]; then
+    kill -- "-$tunnel_pid" 2>/dev/null || true
+    wait "$tunnel_pid" 2>/dev/null || true
+  fi
+
+  rm -rf "$private_dir"
+  exit "$rc"
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 export KUBECONFIG="$private_dir/kubeconfig"
+
 aws eks update-kubeconfig --region "$AWS_REGION" --name "$EKS_CLUSTER" --alias production-mumbai-github-actions
 
-# An approved runner must have network connectivity to the EKS endpoint.
+eks_host="$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')"
+eks_host="${eks_host#https://}"
+[[ "$eks_host" =~ ^[A-Za-z0-9.-]+$ ]]
+
+# Verify the approved SSM document has the exact intended destination.
+aws ssm get-document --name prod-eks-deploy-port-forward \
+  --query Content --output text > "$private_dir/document.json"
+
+jq -e --arg host "$eks_host" '
+  .sessionType == "Port" and
+  ((.parameters // {}) | length) == 0 and
+  .properties == {
+    host: $host, portNumber: "443",
+    localPortNumber: "8443", type: "LocalPortForwarding"
+  }
+' "$private_dir/document.json" >/dev/null
+
+setsid aws ssm start-session --target "$SSM_TARGET_ID" \
+  --document-name prod-eks-deploy-port-forward \
+  > "$private_dir/ssm.log" 2>&1 </dev/null &
+
+tunnel_pid=$!
+
+for ((attempt=1; attempt<=60; attempt++)); do
+  if grep -q 'Port 8443 opened' "$private_dir/ssm.log"; then
+    break
+  fi
+
+  if ! kill -0 "$tunnel_pid" 2>/dev/null; then
+    echo "SSM tunnel process exited before opening port 8443."
+    exit 1
+  fi
+
+  if ((attempt == 60)); then
+    echo "SSM tunnel startup timed out."
+    exit 1
+  fi
+
+  sleep 2
+done
+
+cluster_key="$(kubectl config view --minify -o jsonpath='{.clusters[0].name}')"
+
+kubectl config set-cluster "$cluster_key" \
+  --server=https://127.0.0.1:8443 \
+  --tls-server-name="$eks_host" >/dev/null
+
+export TF_VAR_use_ssm_eks_tunnel=true
+
+echo "Restricted SSM EKS tunnel opened."
 kubectl --request-timeout=20s auth can-i create deployments.apps -n production
 if kubectl --request-timeout=20s auth can-i get secrets -n production; then
   echo "Unexpected permission to read Kubernetes secrets"; exit 1

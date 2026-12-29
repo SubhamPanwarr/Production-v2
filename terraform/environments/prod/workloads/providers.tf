@@ -19,7 +19,9 @@ provider "aws" {
 }
 
 provider "kubernetes" {
-  host                   = data.aws_eks_cluster.this.endpoint
+  host                   = var.use_ssm_eks_tunnel ? "https://127.0.0.1:8443" : data.aws_eks_cluster.this.endpoint
+  tls_server_name        = var.use_ssm_eks_tunnel ? trimprefix(data.aws_eks_cluster.this.endpoint, "https://") : null
+  insecure               = false
   cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
 
   exec {

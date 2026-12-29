@@ -31,3 +31,9 @@ variable "alb_admin_cidr" {
     error_message = "ALB administrator CIDR must be a valid IPv4 /32."
   }
 }
+
+variable "use_ssm_eks_tunnel" {
+  description = "Connect to EKS over the approved local SSM tunnel"
+  type        = bool
+  default     = false
+}
