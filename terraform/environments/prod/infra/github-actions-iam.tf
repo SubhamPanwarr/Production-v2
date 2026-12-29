@@ -125,6 +125,7 @@ data "aws_iam_policy_document" "github_actions_publish" {
       "ecr:BatchGetImage",
       "ecr:CompleteLayerUpload",
       "ecr:DescribeImages",
+      "ecr:DescribeImageScanFindings",
       "ecr:GetDownloadUrlForLayer",
       "ecr:InitiateLayerUpload",
       "ecr:PutImage",
@@ -147,7 +148,7 @@ data "aws_iam_policy_document" "github_actions_deploy" {
 
   statement {
     sid       = "VerifyPublishedImage"
-    actions   = ["ecr:DescribeImages"]
+    actions   = ["ecr:DescribeImages", "ecr:DescribeImageScanFindings"]
     resources = [module.ecr.repository_arn]
   }
 

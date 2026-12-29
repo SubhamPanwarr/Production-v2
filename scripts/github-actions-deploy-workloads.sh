@@ -25,6 +25,39 @@ actual_digest="$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --i
 [[ "$EXPECTED_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
 test "$actual_digest" = "$EXPECTED_DIGEST"
 
+# Recheck the exact published image after deployment approval.
+SCAN_DIGEST="$actual_digest"
+[[ "$SCAN_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+
+aws ecr wait image-scan-complete \
+  --region "$AWS_REGION" \
+  --registry-id "$AWS_ACCOUNT_ID" \
+  --repository-name "$ECR_REPOSITORY" \
+  --image-id "imageDigest=$SCAN_DIGEST"
+
+scan_result="$(aws ecr describe-image-scan-findings \
+  --region "$AWS_REGION" \
+  --registry-id "$AWS_ACCOUNT_ID" \
+  --repository-name "$ECR_REPOSITORY" \
+  --image-id "imageDigest=$SCAN_DIGEST" \
+  --no-paginate \
+  --query '{status:imageScanStatus.status,counts:imageScanFindings.findingSeverityCounts}' \
+  --output json)"
+
+printf '%s\n' "$scan_result"
+
+if ! jq -e '
+  .status == "COMPLETE" and
+  (.counts | type == "object") and
+  ((.counts.CRITICAL // 0) == 0) and
+  ((.counts.HIGH // 0) == 0)
+' <<< "$scan_result" >/dev/null; then
+  echo "ECR security gate failed. Deployment blocked."
+  exit 1
+fi
+
+echo "ECR security gate passed."
+
 private_dir="$(mktemp -d "$RUNNER_TEMP/production-deploy.XXXXXX")"
 trap 'rm -rf "$private_dir"' EXIT
 export KUBECONFIG="$private_dir/kubeconfig"
