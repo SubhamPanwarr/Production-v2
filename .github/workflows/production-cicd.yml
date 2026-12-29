@@ -193,20 +193,49 @@ jobs:
           set -euo pipefail
           [[ "$SCAN_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
 
-          aws ecr wait image-scan-complete \
-            --region "$AWS_REGION" \
-            --registry-id "$AWS_ACCOUNT_ID" \
-            --repository-name "$ECR_REPOSITORY" \
-            --image-id "imageDigest=$SCAN_DIGEST"
+          for ((attempt=1; attempt<=60; attempt++)); do
+            if scan_result="$(aws ecr describe-image-scan-findings \
+              --region "$AWS_REGION" \
+              --registry-id "$AWS_ACCOUNT_ID" \
+              --repository-name "$ECR_REPOSITORY" \
+              --image-id "imageDigest=$SCAN_DIGEST" \
+              --no-paginate \
+              --query '{status:imageScanStatus.status,counts:imageScanFindings.findingSeverityCounts}' \
+              --output json 2>&1)"; then
 
-          scan_result="$(aws ecr describe-image-scan-findings \
-            --region "$AWS_REGION" \
-            --registry-id "$AWS_ACCOUNT_ID" \
-            --repository-name "$ECR_REPOSITORY" \
-            --image-id "imageDigest=$SCAN_DIGEST" \
-            --no-paginate \
-            --query '{status:imageScanStatus.status,counts:imageScanFindings.findingSeverityCounts}' \
-            --output json)"
+              scan_status="$(jq -er '.status' <<< "$scan_result")"
+
+              case "$scan_status" in
+                COMPLETE)
+                  break
+                  ;;
+                PENDING|IN_PROGRESS)
+                  echo "ECR scan $scan_status. Attempt $attempt/60."
+                  ;;
+                *)
+                  echo "Unexpected scan status: $scan_status"
+                  exit 1
+                  ;;
+              esac
+            else
+              case "$scan_result" in
+                *ScanNotFoundException*)
+                  echo "Scan not available yet. Attempt $attempt/60."
+                  ;;
+                *)
+                  printf '%s\n' "$scan_result" >&2
+                  exit 1
+                  ;;
+              esac
+            fi
+
+            if ((attempt == 60)); then
+              echo "ECR scan timed out. Deployment blocked."
+              exit 1
+            fi
+
+            sleep 5
+          done
 
           printf '%s\n' "$scan_result"
 
