@@ -38,3 +38,41 @@ Thumbs.db
 kubernetes/voting-app/base/postgres-secret.yaml
 /application/java-login-app/target/
 /application/java-login-app/.env.local
+
+# Additional security guardrails
+
+# Environment configuration
+.env.*
+!.env.example
+!.env.*.example
+
+# Terraform variable files
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+
+# SSH and private keys
+*.ppk
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+
+# AWS and Kubernetes local configuration
+.aws/
+.kube/
+kubeconfig
+kubeconfig.yaml
+kubeconfig.yml
+
+# Python virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
