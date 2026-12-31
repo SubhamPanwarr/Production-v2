@@ -2088,3 +2088,51 @@ GitHub -> Jenkins Terraform init/validate/plan
 Use a dedicated least-privilege Terraform provisioning identity and securely stored environment variables. Never apply the existing full infrastructure configuration against a new empty state file: duplicate resources, state conflicts and costs can result. A brand-new cluster requires namespace, RBAC and workload bootstrap before the existing CD image-update stage can succeed.
 
 Currently Jenkins executes on WSL Ubuntu; a Jenkins server/agent on EC2 or another managed host would eliminate dependence on manually starting Ubuntu. Neither Jenkins-driven infrastructure provisioning nor Jenkins hosting migration has been implemented yet.
+
+---
+
+## Repository Governance and Operational Standards
+
+### Governance Documents
+
+| Document | Purpose |
+|---|---|
+| [Contribution Guide](CONTRIBUTING.md) | Branch, commit and contribution standards |
+| [Security Policy](SECURITY.md) | Credential protection and vulnerability reporting |
+| [Verification Log](docs/verification-log.md) | Operational evidence and pending checks |
+| [ADR Template](docs/adr/0000-template.md) | Architecture decision documentation |
+| [PR Template](.github/PULL_REQUEST_TEMPLATE.md) | Change review and validation checklist |
+
+### India Architecture Branches
+
+| Branch | Purpose |
+|---|---|
+| feature/india-regions-cloudwatch | Common India architecture baseline |
+| feature/india-regions-cloudwatch-full | Extended CloudWatch observability |
+| feature/india-regions-prometheus-grafana | Prometheus and Grafana observability |
+| feature/india-regions-github-actions | GitHub Actions CI/CD implementation |
+
+The India architecture uses Mumbai as the intended
+primary region and Hyderabad as the intended DR region.
+
+Specialized branches remain separate until their
+dependencies, differences and state boundaries are reviewed.
+
+### Operational Readiness - December 31, 2026
+
+- Local development environment verified.
+- Python virtual environment and smoke test verified.
+- Tracked Terraform formatting verified.
+- Five independent Terraform backend example keys verified.
+- Docker daemon and Jenkins service verified.
+- Repository security exclusions strengthened.
+- Governance and operational evidence standards established.
+
+AWS authentication, actual remote state verification,
+cloud resource inventory and Kubernetes API verification
+remain pending.
+
+Historical deployment documentation above does not
+represent confirmation of current live infrastructure.
+
+See the verification log for detailed evidence and limitations.
