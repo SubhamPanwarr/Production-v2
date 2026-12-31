@@ -154,3 +154,253 @@ Documentation recorded at: 2026-12-31T08:21:19Z
 
 The scan does not establish that the entire repository
 or its Git history is free of secrets.
+
+---
+
+## 2026-12-31 - Day 0 Follow-up Verification
+
+- Documentation timestamp (UTC): 2026-12-31T10:21:12Z
+- Baseline branch: feature/india-regions-cloudwatch
+- Baseline commit: e950016
+- Scope: AWS authentication, repository governance
+  and AWS budget configuration.
+
+### AWS Authentication Remediation
+
+The earlier AWS authentication findings are superseded
+by the following successful verification results.
+
+- Valid AWS CLI profile: production-v2
+- Intended AWS account: Verified
+- IAM identity: Verified
+- STS authentication: PASS
+- Primary region: ap-south-1 (Mumbai)
+- DR region: ap-south-2 (Hyderabad)
+- Regional EC2 API connectivity: PASS in both regions
+- AWS credential directory permissions: 700
+- AWS configuration and credential file permissions: 600
+- Conflicting AWS profile exports identified in .bashrc.
+- No new access keys were created.
+
+### Repository Governance Verification
+
+- Governance pull request: PR #6
+- Governance merge commit: e950016
+- Governance baseline synchronized locally.
+- Working directory verified clean before this update.
+- Existing feature branches preserved.
+- No infrastructure or application code changes.
+
+### AWS Budget Configuration
+
+- Budget name: Production-v2-Monthly-Budget
+- Budget type: Monthly cost budget
+- Renewal type: Recurring
+- Start month: January 2027
+- Monthly budget amount: USD 40
+- Scope: All AWS services across the account
+- Cost aggregation: Unblended costs
+- Credit charge type: Excluded
+- Budget health: Healthy at creation
+- Email recipient verification: PASS
+- Configured email alerts: 4
+- Automatic budget actions: None
+
+| Alert | Threshold | Cost type |
+|---|---|---|
+| Early warning | USD 20 (50%) | Actual |
+| High warning | USD 32 (80%) | Actual |
+| Budget exceeded | USD 40 (100%) | Actual |
+| Forecast warning | USD 40 (100%) | Forecasted |
+
+### AWS Credit Allocation Plan
+
+| Period | Planned allocation |
+|---|---|
+| January 2027 | USD 40 |
+| February 2027 | USD 40 |
+| March 2027 | USD 40 |
+| Total planned allocation | USD 120 |
+| Previously observed available credits | USD 152.55 |
+| Planned reserve | USD 32.55 |
+
+The allocation is a planning target, not a spending cap.
+AWS Budgets notifications do not automatically stop
+resources or prevent additional charges.
+Billing data and alerts may be delayed.
+
+### Updated Verification Status
+
+| Verification | Status |
+|---|---|
+| AWS authentication | PASS |
+| Intended AWS account verification | PASS |
+| Mumbai API connectivity | PASS |
+| Hyderabad API connectivity | PASS |
+| Repository governance | PASS |
+| AWS budget creation | PASS |
+| Budget email verification | PASS |
+| Actual budget alert delivery | NOT TESTED |
+| Full AWS resource inventory | PENDING VERIFICATION |
+| Actual Terraform backend verification | PENDING VERIFICATION |
+| Live Kubernetes API connectivity | PENDING VERIFICATION |
+
+### Residual Risks
+
+- IAM identity currently has broad administrative access.
+- Least-privilege and temporary credentials remain future improvements.
+- AWS resource inventory requires complete recorded evidence.
+- Actual Terraform backend ownership and isolation require verification.
+- Budget notifications are not hard spending limits.
+- Full repository and Git history secret scanning remains pending.
+- Branch protection and specialist branch integration remain pending.
+- Permanent APT repository repair remains pending.
+
+### Rollback
+
+- Documentation changes can be reverted through Git.
+- AWS budget configuration can be edited independently.
+- No infrastructure provisioning or destruction is
+  performed by this documentation update.
+
+---
+
+## 2026-12-31 - AWS Inventory and Backend Verification
+
+This entry supersedes the earlier pending AWS inventory
+and Terraform backend verification findings.
+
+### Permanent AWS Authentication
+
+- Conflicting AWS profile exports removed from .bashrc.
+- Existing shell configuration backed up before modification.
+- Default profile configured as production-v2.
+- Default region configured as ap-south-1.
+- Bash syntax validation: PASS.
+- Current shell STS authentication: PASS.
+- Fresh interactive Bash STS authentication: PASS.
+- Existing AWS profiles and credentials preserved.
+
+### AWS Resource Inventory
+
+- Enabled AWS regions identified: 18.
+- Four previously used regions checked individually.
+- Remaining 14 regions checked using Bash automation.
+- Additional resource checks executed: 280.
+- Failed additional checks: 0.
+- Non-zero additional resource checks: 0.
+
+| Resource category | Observed count |
+|---|---:|
+| EC2 instances | 0 |
+| EBS volumes | 0 |
+| EBS snapshots | 0 |
+| NAT gateways | 0 |
+| Elastic IPs | 0 |
+| VPC endpoints | 0 |
+| Transit gateways | 0 |
+| EKS clusters | 0 |
+| RDS instances and clusters | 0 |
+| Application and Network Load Balancers | 0 |
+| Classic Load Balancers | 0 |
+| Route 53 hosted zones | 0 |
+| CloudFront distributions | 0 |
+| Global WAF Web ACLs | 0 |
+
+The inventory covers selected resource categories.
+It does not establish that every AWS service is empty
+or that ongoing AWS charges are zero.
+
+### Residual AWS Resources
+
+- Two S3 backend buckets retained.
+- One historical EKS CloudWatch log group retained.
+- Two customer-managed KMS keys observed pending deletion.
+- No resource deletion was performed during this session.
+
+### Terraform Remote Backend Verification
+
+| Verification | Observed result | Status |
+|---|---|---|
+| Local backend configuration | Five layers present | PASS |
+| Backend bucket consistency | Five matching configurations | PASS |
+| Bucket ownership | Intended account confirmed | PASS |
+| Backend region | ap-south-1 | PASS |
+| Remote state object existence | Five objects | PASS |
+| Separate state keys | Five unique keys | PASS |
+| Bucket versioning | Enabled | PASS |
+| Bucket default encryption | AES256 | PASS |
+| Current state object encryption | AES256 on all five | PASS |
+| Public access block | All four settings enabled | PASS |
+| Bucket policy | No bucket policy exists | N/A |
+| Native S3 state locking | Configured | PASS |
+| Cached backend configuration | Five matches | PASS |
+| Live lock acquisition | Not tested | PENDING |
+
+### Remote State Object Metadata
+
+| Layer | Size in bytes |
+|---|---:|
+| infra | 952 |
+| addons | 323 |
+| bootstrap | 181 |
+| workloads | 315 |
+| monitoring | 480 |
+| Total | 2251 |
+
+State object sizes do not establish whether
+the states contain managed resources.
+
+### Historical S3 Version Inventory
+
+| Backend | Object versions | Version bytes | Delete markers |
+|---|---:|---:|---:|
+| Previous US backend | 23 | 1753031 | 5 |
+| Mumbai backend | 260 | 22286606 | 128 |
+| Total | 283 | 24039637 | 133 |
+
+Both backend buckets and their historical versions
+were preserved.
+
+### Final Outstanding Checks
+
+- Historical S3 object encryption verification.
+- S3 lifecycle configuration review.
+- KMS dependency verification before scheduled deletion.
+- Actual AWS budget alert delivery.
+- Live Kubernetes and Helm connectivity when deployed.
+- Full repository and Git history secret scanning.
+- IAM least privilege and temporary credentials.
+- Branch protection and specialist branch integration.
+- Permanent APT repository repair.
+
+### Safety and Change Control
+
+- No AWS compute or application infrastructure provisioned.
+- No AWS infrastructure deleted.
+- No new AWS access keys generated.
+- No IAM permissions modified.
+- No Terraform apply or destroy executed.
+- No Terraform state migration performed.
+- No raw Terraform state contents published.
+- AWS Budget created with notification-only configuration.
+- Budget email recipient verified.
+- Local shell configuration updated with backup available.
+
+### Overall Day 0 Status
+
+PASS for verified environment readiness, authentication,
+repository governance, selected AWS resource inventory,
+Terraform backend metadata and budget configuration.
+
+Outstanding security and operational checks remain
+documented separately. This is not certification
+of a fully validated production deployment.
+
+### Follow-up Documentation Security Validation
+
+- Git whitespace validation: PASS.
+- Trivy command exit code: 0.
+- Trivy report displayed no scanned targets.
+- Secret scan coverage: Unconfirmed.
+- Full repository and Git history scanning remains pending.
